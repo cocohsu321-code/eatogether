@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eatogether</title>
+<meta name="claude:search" content="A clickable phone prototype of Eatogether, a student app that matches people who want to eat at the same restaurant at the same time. It opens on a phone home screen; tapping the app icon shows a splash screen, then the app with matching, group deals, food buddies, reviews and student ID verification. English and Chinese can be switched.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer;color:inherit}
+a{color:#C9431C}a:hover{color:#9E3313}
+.card{background:#fff;border:1px solid #EDE3D8;border-radius:16px;padding:14px}
+.rc{width:100%;text-align:left;font-size:14px}
+.rc.sel,.mc.sel{border:2px solid #C9431C;background:#FFF3EC}
+.chip{border:1px solid #DED2C4;background:#fff;color:#4A3F38;border-radius:999px;padding:0 14px;min-height:38px;font-size:14px;font-weight:500}
+.chip.on{background:#1F1A17;color:#fff;border-color:#1F1A17}
+.chip.no{background:#FBE5DC;color:#9E3313;border-color:#C9431C;text-decoration:line-through}
+.btn{width:100%;min-height:50px;border:0;border-radius:14px;background:#C9431C;color:#fff;font-size:16px;font-weight:700}
+.btn.off{background:#E6DDD3;color:#6F645C}
+.btn2{border:1.5px solid #1F1A17;background:transparent;border-radius:12px;min-height:44px;padding:0 16px;font-size:14px;font-weight:700}
+.btn2.done{border-color:#2F6B5E;color:#2F6B5E;background:#E7F2EE}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:#F3ECE4;color:#5C5048}
+.h2{font-size:15px;font-weight:700;margin:0 0 10px}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#1F1A17;flex-shrink:0}
+.nav{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;min-height:56px;justify-content:center}
+.lg{border:0;background:transparent;min-height:32px;min-width:40px;border-radius:999px;font-size:12px;font-weight:700;color:#6F645C}
+.lg.on{background:#1F1A17;color:#fff}
+.ring{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}
+.pop{animation:pp .5s ease-out}@keyframes pp{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.in{width:100%;min-height:44px;border:1px solid #DED2C4;border-radius:12px;padding:0 12px;font-size:14px;font-family:inherit;background:#fff;color:#1F1A17}
+.lbl{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.star{border:0;background:transparent;font-size:30px;min-width:44px;min-height:44px;padding:0;line-height:1}
+.vf{font-size:11px;font-weight:700;color:#2F6B5E;background:#E7F2EE;border-radius:6px;padding:2px 6px}
+.vf.no{color:#9E3313;background:#FBE5DC}
+.err{font-size:12px;color:#9E3313;margin:6px 0 0}
+</style>
+<style>
+html,body{height:100%;margin:0;background:#241D1A}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.phone{width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:#FBF7F2;box-shadow:0 0 0 11px #0E0B0A,0 0 0 13px #3A302B,0 40px 90px rgba(0,0,0,.55);transform-origin:center center}
+.bare .phone{border-radius:0;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="phone" id="phone"><div id="root"></div></div></div>
+<template id="tpl">
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #FBF7F2; font-family: 'Noto Sans TC', 'PingFang TC', sans-serif; color: #1F1A17; overflow: hidden">
+<sc-if value="{{onHome}}" hint-placeholder-val="{{true}}">
+<div style="height: 844px; display: flex; flex-direction: column; padding: 72px 24px 40px; box-sizing: border-box; background: linear-gradient(170deg, #3B2A24 0%, #6B3A26 55%, #C0582F 100%); color: #fff">
+<div style="border-radius: 22px; background: rgba(255, 255, 255, 0.14); padding: 16px 18px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #F3E4D8">{{h.day}}</span>
+<span style="font-size: 40px; font-weight: 700; line-height: 1.1">7:00 PM</span>
+<span style="font-size: 14px; color: #F3E4D8">{{h.widget}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 22px; margin-top: 32px; justify-items: center">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #4C7DD9; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></span><span style="font-size: 12px; color: #fff">{{h.chat}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #8A8F98; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span style="font-size: 12px; color: #fff">{{h.notes}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #3C3C43; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span style="font-size: 12px; color: #fff">{{h.cam}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #3E9B6B; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span style="font-size: 12px; color: #fff">{{h.maps}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #D9486E; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg></span><span style="font-size: 12px; color: #fff">{{h.music}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #E08B2C; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span style="font-size: 12px; color: #fff">{{h.cal}}</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px" aria-hidden="true"><span style="width: 62px; height: 62px; border-radius: 15px; background: #5D5BD4; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span style="font-size: 12px; color: #fff">{{h.clock}}</span></span>
+<button style="border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; position: relative" aria-label="{{h.open}}" onClick="{{openApp}}">
+<span class="ring" style="position: absolute; top: -6px; width: 74px; height: 74px; border-radius: 20px; border: 3px solid #FBF7F2"></span>
+<span style="width: 62px; height: 62px; border-radius: 15px; overflow: hidden; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35)"><svg width="62" height="62" viewBox="0 0 1024 1024" aria-hidden="true" style="display: block; flex-shrink: 0"><defs><linearGradient id="ic-home" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0703F"/><stop offset="1" stop-color="#D24A22"/></linearGradient></defs><rect width="1024" height="1024" rx="228" fill="url(#ic-home)"/><circle cx="512" cy="590" r="300" fill="#FBF7F2"/><circle cx="512" cy="590" r="268" fill="#1F1A17"/><circle cx="512" cy="590" r="246" fill="#F2C26B"/><path d="M512 344 A246 246 0 0 1 512 836 A123 123 0 0 1 512 590 A123 123 0 0 0 512 344 Z" fill="#B8341A"/><rect x="360" y="520" width="58" height="58" rx="10" fill="#FBF7F2" transform="rotate(12 389 549)"/><rect x="420" y="690" width="52" height="52" rx="10" fill="#FBF7F2" transform="rotate(-14 446 716)"/><ellipse cx="380" cy="650" rx="44" ry="18" transform="rotate(-28 380 650)" fill="#4F8A5B"/><g stroke-linecap="round" stroke-width="30"><line x1="150" y1="120" x2="418" y2="470" stroke="#FBF7F2"/><line x1="186" y1="94" x2="446" y2="452" stroke="#FBF7F2"/><line x1="874" y1="120" x2="606" y2="470" stroke="#1F1A17"/><line x1="838" y1="94" x2="578" y2="452" stroke="#1F1A17"/></g></svg></span>
+<span style="font-size: 12px; font-weight: 700">Eatogether</span>
+</button>
+</div>
+<div style="flex: 1"></div>
+<p style="margin: 0; text-align: center; font-size: 14px; color: #F3E4D8">{{h.tap}}</p>
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 16px">
+<button class="{{enCls}}" style="color: #fff" onClick="{{toEn}}">EN</button>
+<button class="{{zhCls}}" style="color: #fff" onClick="{{toZh}}">中</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{onSplash}}" hint-placeholder-val="{{false}}">
+<div class="pop" style="height: 844px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #1F1A17; color: #FBF7F2">
+<span style="width: 132px; height: 132px; border-radius: 30px; overflow: hidden"><svg width="132" height="132" viewBox="0 0 1024 1024" aria-hidden="true" style="display: block; flex-shrink: 0"><defs><linearGradient id="ic-splash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0703F"/><stop offset="1" stop-color="#D24A22"/></linearGradient></defs><rect width="1024" height="1024" rx="228" fill="url(#ic-splash)"/><circle cx="512" cy="590" r="300" fill="#FBF7F2"/><circle cx="512" cy="590" r="268" fill="#1F1A17"/><circle cx="512" cy="590" r="246" fill="#F2C26B"/><path d="M512 344 A246 246 0 0 1 512 836 A123 123 0 0 1 512 590 A123 123 0 0 0 512 344 Z" fill="#B8341A"/><rect x="360" y="520" width="58" height="58" rx="10" fill="#FBF7F2" transform="rotate(12 389 549)"/><rect x="420" y="690" width="52" height="52" rx="10" fill="#FBF7F2" transform="rotate(-14 446 716)"/><ellipse cx="380" cy="650" rx="44" ry="18" transform="rotate(-28 380 650)" fill="#4F8A5B"/><g stroke-linecap="round" stroke-width="30"><line x1="150" y1="120" x2="418" y2="470" stroke="#FBF7F2"/><line x1="186" y1="94" x2="446" y2="452" stroke="#FBF7F2"/><line x1="874" y1="120" x2="606" y2="470" stroke="#1F1A17"/><line x1="838" y1="94" x2="578" y2="452" stroke="#1F1A17"/></g></svg></span>
+<span style="font-size: 36px; font-weight: 900; letter-spacing: -0.5px"><span style="color: #F08A5D">Eat</span>ogether</span>
+<span style="font-size: 16px; color: #E9DCCF">Same craving, one table.</span>
+</div>
+</sc-if>
+<sc-if value="{{inApp}}" hint-placeholder-val="{{false}}">
+<div style="height: 844px; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 20px 12px; border-bottom: 1px solid #EDE3D8">
+<button style="border: 0; background: transparent; padding: 0; display: flex; align-items: center; gap: 8px; text-align: left; min-height: 44px" aria-label="{{h.back}}" onClick="{{goPhone}}">
+<span style="width: 34px; height: 34px; border-radius: 8px; overflow: hidden"><svg width="34" height="34" viewBox="0 0 1024 1024" aria-hidden="true" style="display: block; flex-shrink: 0"><defs><linearGradient id="ic-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0703F"/><stop offset="1" stop-color="#D24A22"/></linearGradient></defs><rect width="1024" height="1024" rx="228" fill="url(#ic-head)"/><circle cx="512" cy="590" r="300" fill="#FBF7F2"/><circle cx="512" cy="590" r="268" fill="#1F1A17"/><circle cx="512" cy="590" r="246" fill="#F2C26B"/><path d="M512 344 A246 246 0 0 1 512 836 A123 123 0 0 1 512 590 A123 123 0 0 0 512 344 Z" fill="#B8341A"/><rect x="360" y="520" width="58" height="58" rx="10" fill="#FBF7F2" transform="rotate(12 389 549)"/><rect x="420" y="690" width="52" height="52" rx="10" fill="#FBF7F2" transform="rotate(-14 446 716)"/><ellipse cx="380" cy="650" rx="44" ry="18" transform="rotate(-28 380 650)" fill="#4F8A5B"/><g stroke-linecap="round" stroke-width="30"><line x1="150" y1="120" x2="418" y2="470" stroke="#FBF7F2"/><line x1="186" y1="94" x2="446" y2="452" stroke="#FBF7F2"/><line x1="874" y1="120" x2="606" y2="470" stroke="#1F1A17"/><line x1="838" y1="94" x2="578" y2="452" stroke="#1F1A17"/></g></svg></span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 19px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.1"><span style="color: #C9431C">Eat</span>ogether</span><span style="font-size: 10px; color: #6F645C">Same craving, one table.</span></span>
+</button>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="display: flex; padding: 2px; border: 1px solid #EDE3D8; border-radius: 999px; background: #fff" role="group" aria-label="Language">
+<button class="{{enCls}}" onClick="{{toEn}}">EN</button>
+<button class="{{zhCls}}" onClick="{{toZh}}">中</button>
+</div>
+<button style="font-size: 13px; font-weight: 700; background: #fff; border: 1px solid #EDE3D8; border-radius: 999px; padding: 0 12px; min-height: 36px" onClick="{{goDeals}}">{{pointsBadge}}</button>
+</div>
+</div>
+
+<div id="scroller" style="flex: 1; overflow-y: auto; padding: 18px 20px 24px">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+
+<sc-if value="{{sPick}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div>
+<h1 style="margin: 0; font-size: 24px; line-height: 1.3">{{t.heroTitle}}</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6F645C; line-height: 1.5">{{t.heroSub}}</p>
+</div>
+<div class="card" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 10px 14px">
+<span style="font-size: 13px; color: #4A3F38; line-height: 1.5">{{prefSummary}}</span>
+<button class="btn2" style="min-height: 38px; padding: 0 12px; font-size: 13px; flex-shrink: 0" onClick="{{goMe}}">{{t.edit}}</button>
+</div>
+<div>
+<p class="h2">{{t.whenHungry}}</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px">
+<sc-for list="{{periods}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" style="border-radius: 12px; min-height: 44px" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{times}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div>
+<p class="h2">{{t.whereEat}}</p>
+<sc-if value="{{hasHidden}}" hint-placeholder-val="{{true}}"><p style="margin: -4px 0 10px; font-size: 12px; color: #6F645C">{{hiddenNote}}</p></sc-if>
+<div style="display: flex; gap: 8px; margin-bottom: 10px">
+<input id="rs-in" class="in" type="search" style="flex: 1; min-width: 0" aria-label="{{t.searchPh}}" placeholder="{{t.searchPh}}" value="{{rq}}" onChange="{{onRq}}">
+<button class="btn2" style="flex-shrink: 0; padding: 0 12px" onClick="{{toggleAddRest}}">{{addRestLabel}}</button>
+</div>
+<sc-if value="{{addOpen}}" hint-placeholder-val="{{false}}">
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px">
+<p class="h2" style="margin: 0">{{t.addRestTitle}}</p>
+<div><label class="lbl" for="nr-name">{{t.restName}}</label><input id="nr-name" class="in" placeholder="{{t.restNamePh}}" value="{{nrName}}" onChange="{{onNrName}}"></div>
+<div><span class="lbl">{{t.restType}}</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{nrTypes}}" as="o" hint-placeholder-count="7"><button class="{{o.cls}}" style="font-size: 13px" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div><label class="lbl" for="nr-price">{{t.restPrice}}</label><input id="nr-price" class="in" type="number" inputmode="numeric" min="0" placeholder="200" value="{{nrPrice}}" onChange="{{onNrPrice}}"></div>
+<sc-if value="{{nrErr}}" hint-placeholder-val="{{false}}"><p class="err" style="margin: 0">{{t.restErr}}</p></sc-if>
+<button class="btn" onClick="{{saveRest}}">{{t.restSave}}</button>
+</div>
+</sc-if>
+<sc-if value="{{noResults}}" hint-placeholder-val="{{false}}"><p style="margin: 0 0 10px; font-size: 13px; color: #6F645C; line-height: 1.5">{{noResultsText}}</p></sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{rests}}" as="r" hint-placeholder-count="4">
+<button class="{{r.cls}}" onClick="{{r.pick}}" style="display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%"><span style="font-size: 16px; font-weight: 700">{{r.name}}</span><span style="font-size: 13px; color: #6F645C; flex-shrink: 0">{{r.priceText}}</span></span>
+<span style="font-size: 12px; color: #6F645C">{{r.ratingText}} ・ {{r.catText}} ・ {{r.walk}}</span>
+<span style="display: flex; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px"><span style="color: #C9431C; font-weight: 700">{{r.perk}}</span><span style="color: #2F6B5E; font-weight: 700; flex-shrink: 0">{{r.waitText}}</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{sMatching}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding-top: 120px">
+<div class="spin" style="width: 72px; height: 72px; border-radius: 50%; border: 6px solid #F3D6CA; border-top-color: #C9431C"></div>
+<p style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5">{{t.finding}}<br>{{restName}}</p>
+<p style="margin: 0; font-size: 14px; color: #6F645C">{{time}} ・ {{sizeLabel}} ・ {{modeLabel}}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{sMatched}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0; font-size: 13px; color: #2F6B5E; font-weight: 700">{{t.matched}}</p>
+<h1 style="margin: 2px 0 0; font-size: 24px; line-height: 1.3">{{tableTitle}}</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6F645C">{{time}} ・ {{restName}}</p>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="av" style="background: #1F1A17; color: #fff">{{t.youInit}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-weight: 700; font-size: 15px">{{t.you}}</span><span style="font-size: 12px; color: #6F645C">{{modeLabel}}</span></span>
+</div>
+<sc-for list="{{mates}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="av" style="background: {{m.bg}}">{{m.init}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-weight: 700; font-size: 15px">{{m.name}}</span><span style="font-size: 12px; color: #6F645C">{{m.dept}}</span><span class="vf">{{t.verified}}</span></span><span style="font-size: 12px; color: #6F645C">{{m.modeLabel}} ・ {{m.likeText}}</span></span>
+</div>
+</sc-for>
+<span style="font-size: 12px; color: #2F6B5E; border-top: 1px solid #EDE3D8; padding-top: 10px">{{t.verifiedNote}}</span>
+</div>
+<div class="card" style="background: #1F1A17; border-color: #1F1A17; color: #fff; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #E9DCCF">{{t.groupDeal}}</span>
+<span style="font-size: 22px; font-weight: 900">{{tierLabel}}</span>
+<span style="font-size: 14px; color: #E9DCCF; line-height: 1.5">{{perPersonText}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<button class="btn" onClick="{{confirm}}">{{t.confirm}}</button>
+<button class="btn2" style="width: 100%" onClick="{{reset}}">{{t.another}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{sDone}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="card" style="display: flex; flex-direction: column; gap: 6px; background: #E7F2EE; border-color: #CFE3DB">
+<span style="font-size: 13px; color: #2F6B5E; font-weight: 700">{{t.seated}}</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 1.5">{{seeYou}}</span>
+<span style="font-size: 13px; color: #3E4F49; line-height: 1.5">{{codeText}}</span>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{rvDone}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 15px; font-weight: 700">{{t.rvThanks}}</span>
+<span style="font-size: 13px; color: #6F645C; line-height: 1.5">{{rvSummary}}</span>
+</div>
+</sc-if>
+<sc-if value="{{rvOpen}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="h2" style="margin: 0">{{rvTitle}}</p>
+<div style="display: flex; gap: 2px" role="group" aria-label="{{t.rvStarsAria}}">
+<sc-for list="{{stars}}" as="o" hint-placeholder-count="5"><button class="star" style="color: {{o.color}}" aria-label="{{o.aria}}" onClick="{{o.pick}}">★</button></sc-for>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{rvTags}}" as="o" hint-placeholder-count="6"><button class="{{o.cls}}" style="font-size: 13px; min-height: 36px" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+<textarea id="rv-text" class="in" style="min-height: 76px; padding: 10px 12px; resize: none; line-height: 1.5" aria-label="{{t.rvPh}}" placeholder="{{t.rvPh}}" value="{{rvText}}" onChange="{{onRvText}}"></textarea>
+<button class="{{rvCls}}" onClick="{{rvSubmit}}">{{t.rvSubmit}}</button>
+</div>
+</sc-if>
+</div>
+<div>
+<p class="h2" style="margin-bottom: 4px">{{t.afterTitle}}</p>
+<p style="margin: 0 0 12px; font-size: 13px; color: #6F645C; line-height: 1.5">{{t.afterSub}}</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{mates}}" as="m" hint-placeholder-count="3">
+<div class="card" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px">
+<span class="av" style="background: {{m.bg}}">{{m.init}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-weight: 700; font-size: 15px">{{m.name}}</span><span style="font-size: 12px; color: #6F645C">{{m.likeText}}</span></span>
+<button class="{{m.addCls}}" style="min-height: 38px; padding: 0 12px; font-size: 13px" onClick="{{m.add}}">{{m.addLabel}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+<button class="btn" onClick="{{goBuddy}}">{{t.toBuddies}}</button>
+<button class="btn2" style="width: 100%" onClick="{{reset}}">{{t.again}}</button>
+</div>
+</sc-if>
+
+</sc-if>
+
+<sc-if value="{{isDeals}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div>
+<h1 style="margin: 0; font-size: 24px">{{t.dealsTitle}}</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6F645C; line-height: 1.5">{{t.dealsSub}}</p>
+</div>
+<div class="card" style="background: #1F1A17; border-color: #1F1A17; color: #fff; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px; color: #E9DCCF">{{t.myPoints}}</span><span style="font-size: 26px; font-weight: 900">{{points}}</span></span>
+<div style="height: 8px; border-radius: 4px; background: #4A3F38; overflow: hidden"><div style="height: 8px; background: #F08A5D; width: {{barW}}"></div></div>
+<span style="font-size: 12px; color: #E9DCCF; line-height: 1.5">{{pointsNote}}</span>
+</div>
+<div>
+<p class="h2">{{t.ladder}}</p>
+<div class="card" style="display: flex; flex-direction: column; padding: 4px 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-bottom: 1px solid #EDE3D8; font-size: 14px"><span>{{t.l1}}</span><b>{{t.t1}}</b></div>
+<div style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-bottom: 1px solid #EDE3D8; font-size: 14px"><span>{{t.l2}}</span><b>{{t.t2}}</b></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; font-size: 14px"><span>{{t.l3}}</span><b style="color: #C9431C; text-align: right">{{t.t3}}</b></div>
+</div>
+</div>
+<div>
+<p class="h2">{{t.myCoupons}}</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{coupons}}" as="c" hint-placeholder-count="3">
+<div class="card" style="display: flex; flex-direction: column; gap: 8px; border-style: dashed">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 13px; color: #6F645C">{{c.shop}}</span><span style="font-size: 12px; color: #6F645C; flex-shrink: 0">{{c.until}}</span></span>
+<span style="font-size: 16px; font-weight: 700; line-height: 1.4">{{c.deal}}</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<button class="{{c.cls}}" style="min-height: 38px; padding: 0 14px; font-size: 13px; flex-shrink: 0" onClick="{{c.share}}">{{c.label}}</button>
+<span style="font-size: 12px; color: #2F6B5E; line-height: 1.4">{{c.note}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px">
+<p class="h2" style="margin: 0">{{t.unlockTitle}}</p>
+<p style="margin: 0; font-size: 13px; color: #6F645C; line-height: 1.5">{{t.unlockSub}}</p>
+<button class="{{unlockCls}}" onClick="{{unlock}}">{{unlockLabel}}</button>
+</div>
+<div style="font-size: 12px; color: #6F645C; line-height: 1.6; padding: 0 2px">{{t.whereFrom}}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isBuddy}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 24px">{{t.buddyTitle}}</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6F645C; line-height: 1.5">{{t.buddySub}}</p>
+</div>
+<button class="{{plusCls}}" style="width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0" aria-label="{{t.addFriend}}" onClick="{{toggleFriend}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<sc-if value="{{frOpen}}" hint-placeholder-val="{{false}}">
+<div class="card" style="display: flex; flex-direction: column; gap: 10px">
+<p class="h2" style="margin: 0">{{t.addFriend}}</p>
+<div style="display: flex; gap: 8px">
+<input id="fr-in" class="in" style="flex: 1; min-width: 0" aria-label="{{t.friendId}}" placeholder="{{t.friendPh}}" value="{{frInput}}" onChange="{{onFr}}" onKeyDown="{{onFrKey}}">
+<button class="btn2" style="flex-shrink: 0" onClick="{{addFriend}}">{{t.add}}</button>
+</div>
+<sc-if value="{{frErr}}" hint-placeholder-val="{{false}}"><p class="err" style="margin: 0">{{frErrText}}</p></sc-if>
+<span style="font-size: 12px; color: #6F645C">{{myIdText}}</span>
+</div>
+</sc-if>
+<sc-if value="{{hasFriends}}" hint-placeholder-val="{{false}}">
+<p class="h2" style="margin: 4px 0 0">{{t.friendsTitle}}</p>
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="1">
+<div class="card" style="display: flex; align-items: center; gap: 12px">
+<span class="av" style="background: {{f.bg}}">{{f.init}}</span>
+<span style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-weight: 700; font-size: 15px">{{f.handle}}</span><span style="font-size: 12px; line-height: 1.4; font-weight: {{f.weight}}; color: {{f.color}}">{{f.status}}</span></span>
+<sc-if value="{{f.hasPlan}}" hint-placeholder-val="{{true}}"><button class="btn2" style="min-height: 38px; padding: 0 12px; font-size: 13px; flex-shrink: 0" onClick="{{f.join}}">{{t.join}}</button></sc-if>
+</div>
+</sc-for>
+<p class="h2" style="margin: 4px 0 0">{{t.buddiesTitle}}</p>
+</sc-if>
+<sc-for list="{{buddies}}" as="b" hint-placeholder-count="2">
+<div class="card" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="av" style="background: {{b.bg}}">{{b.init}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="font-weight: 700; font-size: 15px">{{b.name}} <span style="font-weight: 400; font-size: 12px; color: #6F645C">{{b.dept}}</span></span><span style="font-size: 12px; color: #6F645C">{{b.last}}</span></span>
+<button class="btn2" style="min-height: 38px; padding: 0 12px; font-size: 13px; flex-shrink: 0" onClick="{{b.toggle}}">{{b.btnLabel}}</button>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{b.likes}}" as="l" hint-placeholder-count="2"><span class="tag">{{l}}</span></sc-for>
+</div>
+<sc-if value="{{b.sent}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #2F6B5E; font-weight: 700; line-height: 1.5">{{b.sentText}}</span></sc-if>
+<sc-if value="{{b.open}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #EDE3D8; padding-top: 12px">
+<span style="font-size: 13px; font-weight: 700">{{t.invWhere}}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{invRests}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" style="font-size: 13px" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+<span style="font-size: 13px; font-weight: 700">{{t.invWhen}}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{invTimes}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" style="font-size: 13px" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+<button class="{{sendCls}}" style="min-height: 44px; font-size: 15px" onClick="{{b.send}}">{{t.send}}</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isMe}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div>
+<h1 style="margin: 0; font-size: 24px">{{t.meTitle}}</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #6F645C; line-height: 1.5">{{t.meSub}}</p>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="av" style="width: 52px; height: 52px; font-size: 20px; background: #F4C7B4">{{pInit}}</span>
+<span style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0">
+<span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 17px; font-weight: 700">{{pName}}</span><span class="{{vfCls}}">{{vfLabel}}</span></span>
+<span style="font-size: 13px; color: #6F645C">{{pMeta}}</span>
+</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{bioColor}}">{{pBio}}</p>
+<sc-if value="{{hasInts}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{pInts}}" as="l" hint-placeholder-count="2"><span class="tag">{{l}}</span></sc-for></div></sc-if>
+<sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}"><button class="btn2" style="width: 100%" onClick="{{openEdit}}">{{t.editProfile}}</button></sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #EDE3D8; padding-top: 14px">
+<div><label class="lbl" for="pf-name">{{t.fName}}</label><input id="pf-name" class="in" value="{{prof.name}}" onChange="{{onName}}"></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="grid-column: span 2"><label class="lbl" for="pf-dept">{{t.fDept}}</label><input id="pf-dept" class="in" value="{{prof.dept}}" placeholder="{{t.deptPh}}" onChange="{{onDept}}"></div>
+<div><label class="lbl" for="pf-age">{{t.fAge}}</label><input id="pf-age" class="in" type="number" min="16" max="99" inputmode="numeric" value="{{prof.age}}" onChange="{{onAge}}"></div>
+</div>
+<div><span class="lbl">{{t.fGender}}</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{pGenders}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" style="font-size: 13px" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div><span class="lbl">{{t.fInterests}}</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{intOpts}}" as="o" hint-placeholder-count="8"><button class="{{o.cls}}" style="font-size: 13px" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div><label class="lbl" for="pf-bio">{{t.fBio}}</label><textarea id="pf-bio" class="in" style="min-height: 76px; padding: 10px 12px; resize: none; line-height: 1.5" placeholder="{{t.bioPh}}" value="{{prof.bio}}" onChange="{{onBio}}"></textarea></div>
+<button class="btn" onClick="{{closeEdit}}">{{t.save}}</button>
+</div>
+</sc-if>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6B5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16c.6-1.6 1.9-2.4 3.5-2.4s2.9.8 3.5 2.4M14.5 10h4M14.5 13.5h3"/></svg>
+<p class="h2" style="margin: 0">{{t.vTitle}}</p>
+</div>
+<sc-if value="{{vDone}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 14px; color: #2F6B5E; font-weight: 700; line-height: 1.5">{{vDoneText}}</p></sc-if>
+<sc-if value="{{vNotDone}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font-size: 13px; color: #6F645C; line-height: 1.5">{{t.vSub}}</p></sc-if>
+<sc-if value="{{vNone}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button class="btn" onClick="{{vStartEmail}}">{{t.vByEmail}}</button>
+<button class="btn2" style="width: 100%" onClick="{{vStartPhoto}}">{{t.vByPhoto}}</button>
+</div>
+</sc-if>
+<sc-if value="{{vEmail}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div><label class="lbl" for="v-email">{{t.vEmailLbl}}</label><input id="v-email" class="in" type="email" placeholder="b12345678@ntu.edu.tw" value="{{vEmailVal}}" onChange="{{onVEmail}}"><sc-if value="{{vErr}}" hint-placeholder-val="{{false}}"><p class="err">{{vErrText}}</p></sc-if></div>
+<button class="btn" onClick="{{vSendCode}}">{{t.vSend}}</button>
+<button class="btn2" style="width: 100%" onClick="{{vBack}}">{{t.back}}</button>
+</div>
+</sc-if>
+<sc-if value="{{vCode}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 13px; color: #4A3F38; line-height: 1.5">{{vCodeHint}}</p>
+<div><label class="lbl" for="v-code">{{t.vCodeLbl}}</label><input id="v-code" class="in" inputmode="numeric" maxlength="6" value="{{vCodeVal}}" onChange="{{onVCode}}"><sc-if value="{{vErr}}" hint-placeholder-val="{{false}}"><p class="err">{{vErrText}}</p></sc-if></div>
+<button class="btn" onClick="{{vCheck}}">{{t.vCheck}}</button>
+</div>
+</sc-if>
+<sc-if value="{{vPhoto}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button class="card" style="border: 2px dashed #DED2C4; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: #4A3F38" onClick="{{vUpload}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>{{t.vTakePhoto}}<span style="font-size: 12px; font-weight: 400; color: #6F645C">{{t.vPhotoNote}}</span></button>
+<button class="btn2" style="width: 100%" onClick="{{vBack}}">{{t.back}}</button>
+</div>
+</sc-if>
+<sc-if value="{{vReview}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 44px">
+<div class="spin" style="width: 24px; height: 24px; border-radius: 50%; border: 3px solid #F3D6CA; border-top-color: #C9431C; flex-shrink: 0"></div>
+<span style="font-size: 14px">{{t.vReviewing}}</span>
+</div>
+</sc-if>
+</div>
+<div>
+<p class="h2">{{t.styleQ}}</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{modes}}" as="o" hint-placeholder-count="3">
+<button class="{{o.cls}}" onClick="{{o.pick}}" style="display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%"><span style="font-size: 15px; font-weight: 700">{{o.label}}</span><span style="font-size: 13px; color: #6F645C">{{o.desc}}</span></button>
+</sc-for>
+</div>
+</div>
+<div>
+<p class="h2">{{t.genderQ}}</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{genders}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #6F645C">{{t.genderNote}}</p>
+</div>
+<div>
+<p class="h2">{{t.sizeQ}}</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{sizes}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #6F645C">{{sizeDesc}}</p>
+</div>
+<div>
+<p class="h2">{{t.exQ}}</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{exs}}" as="o" hint-placeholder-count="6"><button class="{{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+</div>
+<div style="display: flex; gap: 8px; margin-top: 10px">
+<input id="ex-in" class="in" style="flex: 1; min-width: 0" aria-label="{{t.exPh}}" placeholder="{{t.exPh}}" value="{{exInput}}" onChange="{{onExInput}}" onKeyDown="{{onExKey}}">
+<button class="btn2" style="flex-shrink: 0" onClick="{{addEx}}">{{t.add}}</button>
+</div>
+<sc-if value="{{hasCustomEx}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px"><sc-for list="{{customEx}}" as="o" hint-placeholder-count="2"><button class="chip no" style="text-decoration: none" aria-label="{{o.aria}}" onClick="{{o.remove}}">{{o.label}} ×</button></sc-for></div></sc-if>
+<p style="margin: 8px 0 0; font-size: 12px; color: #6F645C; line-height: 1.5">{{t.exNote}} {{hiddenNote}}</p>
+</div>
+<button class="btn" onClick="{{goHome}}">{{t.doneMe}}</button>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{showStart}}" hint-placeholder-val="{{true}}">
+<div style="padding: 10px 20px; border-top: 1px solid #EDE3D8; background: #FBF7F2">
+<button class="{{startCls}}" onClick="{{start}}">{{startLabel}}</button>
+</div>
+</sc-if>
+
+<nav style="display: flex; border-top: 1px solid #EDE3D8; background: #fff; padding: 2px 8px 10px">
+<button class="nav" style="color: {{cHome}}" onClick="{{goHome}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M14 7c0-1.5 1.5-1.5 1.5-3"/></svg>{{t.navHome}}</button>
+<button class="nav" style="color: {{cDeals}}" onClick="{{goDeals}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v12" stroke-dasharray="2 2.5"/></svg>{{t.navDeals}}</button>
+<button class="nav" style="color: {{cBuddy}}" onClick="{{goBuddy}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.8 4 4.5"/></svg>{{t.navBuddy}}</button>
+<button class="nav" style="color: {{cMe}}" onClick="{{goMe}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>{{t.navMe}}</button>
+</nav>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script>
+class DCLogic{constructor(props){this.props=props||{};this.state={};}setState(o){if(typeof o==='function')o=o(this.state,this.props);Object.assign(this.state,o||{});window.__dcSchedule();}forceUpdate(){window.__dcSchedule();}}
+</script>
+<script>
+
+var T={
+en:{heroTitle:'Don’t want to eat alone tonight?',heroSub:'Pick a place and a time. We’ll match you with people craving the same thing.',edit:'Edit',whenHungry:'When are you hungry?',whereEat:'Where do you want to eat?',finding:'Finding people who also want',matched:'It’s a match',youInit:'Me',you:'You',groupDeal:'Group deal for this table (auto-applied)',confirm:'Confirm my seat',another:'Try another table',seated:'You’re seated',afterTitle:'Done eating? Add food buddies',afterSub:'Clicked with someone? Next time, skip matching and invite them directly.',toBuddies:'Plan the next meal',again:'Find another meal',dealsTitle:'Deals',dealsSub:'Eat together, share it out — it all gets cheaper.',myPoints:'My eat points',ladder:'Group ladder: more people, bigger discount',l1:'Table of 2',t1:'10% off',l2:'Table of 3–4',t2:'15% off',l3:'Table of 5+',t3:'20% off + free drinks',myCoupons:'My coupons',unlockTitle:'Share your meal, unlock 10% off',unlockSub:'Post a photo of your table or a one-line review and tag the partner restaurant. You get 10% off next time plus 50 points.',whereFrom:'Where do the deals come from? Partner restaurants offer exclusive discounts and smart local ads keep the platform running — so it’s free for you, and restaurants get lively, full tables.',buddyTitle:'Food buddies',buddySub:'People you’ve eaten with and share a taste with. Craving something? Just ask them.',invWhere:'Where?',invWhen:'When?',send:'Send invite',meTitle:'Me',meSub:'Your intro, student verification and eating style.',verified:'Verified',verifiedNote:'Everyone at this table is a verified student.',verifyFirst:'Verify your student ID to start',rvThanks:'Thanks for your review!',rvPh:'Anything others should know? (optional)',rvSubmit:'Submit review (+20 pts)',rvStarsAria:'Rating',exPh:'Type your own, e.g. cilantro',add:'Add',editProfile:'Edit my intro',save:'Save',fName:'Nickname',fDept:'Department',deptPh:'e.g. Social Work, Y2',fAge:'Age',fGender:'Gender',fInterests:'Interests',fBio:'Short intro',bioPh:'e.g. New to campus, always down for hot pot',vTitle:'Student ID verification',vSub:'To keep everyone safe, only verified students can join a table.',vByEmail:'Verify with school email',vByPhoto:'Upload student ID photo',vEmailLbl:'School email',vSend:'Submit',vCodeLbl:'6-digit code',vCheck:'Verify',vTakePhoto:'Take a photo of your student ID',vPhotoNote:'Your photo is only used for verification.',vReviewing:'Checking your student ID…',back:'Back',searchPh:'Search restaurants or food',addRestTitle:'Add your own restaurant',restName:'Restaurant name',restNamePh:'e.g. Uncle Lin’s Noodles',restType:'Type',restPrice:'Price per person (NT$)',restErr:'Please enter a restaurant name.',restSave:'Add & choose this place',addFriend:'Add a friend by ID',friendId:'Friend ID',friendPh:'e.g. mia.eats',friendsTitle:'Friends',buddiesTitle:'Food buddies',join:'Join',styleQ:'Talk or no talk?',sizeQ:'Table size',genderQ:'Match me with',genderNote:'Only people who fit your choice will be matched to your table.',exQ:'What don’t you eat?',exNote:'Tap to exclude. Restaurants serving it won’t show up in your matches.',doneMe:'Done — find my table',navHome:'Match',navDeals:'Deals',navBuddy:'Buddies',navMe:'Me'},
+zh:{heroTitle:'今晚，不想一個人吃飯？',heroSub:'選一間想吃的店和時間，配對同樣嘴饞的人。',edit:'調整',whenHungry:'幾點餓？',whereEat:'想吃哪一間？',finding:'正在找同樣想吃',matched:'配對成功',youInit:'你',you:'你',groupDeal:'本桌揪團優惠（已自動套用）',confirm:'確認入座',another:'換一桌',seated:'已入座',afterTitle:'吃完了？加為食物同好',afterSub:'吃得來的人，下次不用重新配對，直接約。',toBuddies:'去飯友頁約下次',again:'再找一頓',dealsTitle:'優惠',dealsSub:'一起吃、分享出去，都會更便宜。',myPoints:'我的飯點',ladder:'揪團階梯：人越多，折越多',l1:'2 人同桌',t1:'9 折',l2:'3–4 人同桌',t2:'85 折',l3:'5 人以上',t3:'8 折＋招待飲料',myCoupons:'我的優惠券',unlockTitle:'分享飯局心得，解鎖下次 9 折',unlockSub:'吃完後分享一張飯桌照或一句心得到社群，標記合作餐廳，就能拿到下次的折扣與 50 飯點。',whereFrom:'優惠從哪來？合作餐廳提供專屬折扣、在地廣告支撐平台營運，所以你免費使用，店家則多了熱鬧的滿桌客人。',buddyTitle:'食物同好',buddySub:'一起吃過、口味合的人。想吃的時候，直接約。',invWhere:'吃哪間？',invWhen:'什麼時候？',send:'送出邀請',meTitle:'我的',meSub:'自我介紹、學生身分認證和吃飯偏好。',verified:'已認證',verifiedNote:'同桌每個人都通過學生證認證。',verifyFirst:'先完成學生證認證才能配對',rvThanks:'謝謝你的評價！',rvPh:'想跟大家分享什麼？（選填）',rvSubmit:'送出評價（+20 點）',rvStarsAria:'評分',exPh:'自己輸入，例如：香菜',add:'新增',editProfile:'編輯自我介紹',save:'儲存',fName:'暱稱',fDept:'科系',deptPh:'例如：社工二',fAge:'年紀',fGender:'性別',fInterests:'興趣',fBio:'簡單自我介紹',bioPh:'例如：剛轉來台大，火鍋隨約隨到',vTitle:'學生證認證',vSub:'為了大家的安全，只有通過學生身分認證的人才能入座。',vByEmail:'用學校信箱認證',vByPhoto:'上傳學生證照片',vEmailLbl:'學校信箱',vSend:'送出',vCodeLbl:'6 位數驗證碼',vCheck:'驗證',vTakePhoto:'拍下你的學生證',vPhotoNote:'照片只用於身分認證。',vReviewing:'正在審核你的學生證…',back:'返回',searchPh:'搜尋餐廳或食物',addRestTitle:'新增你想吃的餐廳',restName:'餐廳名稱',restNamePh:'例如：林伯伯麵店',restType:'類型',restPrice:'每人大約價格（NT$）',restErr:'請輸入餐廳名稱。',restSave:'新增並選這間',addFriend:'用 ID 加好友',friendId:'好友 ID',friendPh:'例如：mia.eats',friendsTitle:'好友',buddiesTitle:'食物同好',join:'一起吃',styleQ:'吃飯形式：講不講話？',sizeQ:'同桌人數',genderQ:'想跟誰同桌？',genderNote:'只會配對符合你選擇的人。',exQ:'不吃什麼？',exNote:'點選的類型會被排除：含有它的餐廳不會出現在配對清單。',doneMe:'完成，去找飯友',navHome:'找飯友',navDeals:'優惠',navBuddy:'飯友',navMe:'我的'}};
+var CAT={hotpot:['火鍋','Hot pot'],spicy:['辣','Spicy'],beef:['牛肉','Beef'],tw:['台式','Taiwanese'],pork:['豬肉','Pork'],jp:['日式','Japanese'],raw:['生食','Raw'],sea:['海鮮','Seafood'],curry:['咖哩','Curry'],veg:['蔬食','Veggie'],fried:['炸物','Fried'],brunch:['早午餐','Brunch']};
+var RESTS=[
+{id:'r1',solo:400,extra:150,rating:4.6,reviews:212,kw:['香菜','cilantro','鴨血','duck blood','豆腐','tofu','牛肚','tripe','蔥','scallion'],name:['校門口麻辣小火鍋','Gate Mala Hot Pot'],cats:['hotpot','spicy','beef'],price:280,walk:['校門口 2 分鐘','2 min from gate'],wait:3,perk:['揪團最高 8 折＋酸梅湯','Up to 20% off + plum drink'],meals:['lunch','dinner']},
+{id:'r2',rating:4.4,reviews:89,kw:['香菜','cilantro','滷蛋','egg','蔥','scallion','豬皮','pork skin'],name:['阿嬤滷肉飯','Grandma’s Pork Rice'],cats:['tw','pork'],price:120,walk:['步行 5 分鐘','5 min walk'],wait:2,perk:['3 人以上送燙青菜','Free greens for 3+'],meals:['lunch','dinner']},
+{id:'r3',rating:4.7,reviews:64,kw:['芥末','wasabi','鮭魚','salmon','蛋','egg'],name:['鮮切生魚丼','Fresh Sashimi Don'],cats:['jp','raw','sea'],price:260,walk:['步行 6 分鐘','6 min walk'],wait:1,perk:['雙人同行 85 折','15% off for two'],meals:['lunch','dinner']},
+{id:'r4',rating:4.3,reviews:131,kw:['洋蔥','onion','起司','cheese','蛋','egg'],name:['咖哩工房','Curry Workshop'],cats:['curry','spicy'],price:180,walk:['步行 4 分鐘','4 min walk'],wait:4,perk:['Eatogether 用戶白飯無限','Free rice refills'],meals:['lunch','dinner']},
+{id:'r5',rating:4.5,reviews:40,kw:['菇','mushroom','豆腐','tofu','香菜','cilantro'],name:['綠意蔬食小館','Green Leaf Veggie'],cats:['veg'],price:160,walk:['步行 7 分鐘','7 min walk'],wait:2,perk:['首次配對送甜湯','Free dessert soup, 1st match'],meals:['lunch','dinner']},
+{id:'r6',rating:4.1,reviews:77,kw:['起司','cheese','蛋','egg','花生','peanut'],name:['酥脆炸雞早午餐','Crispy Chicken Brunch'],cats:['fried','brunch'],price:200,walk:['步行 3 分鐘','3 min walk'],wait:5,perk:['4 人同桌送薯條拼盤','Free fries for 4+'],meals:['breakfast','lunch']},
+{id:'r7',rating:4.2,reviews:55,kw:['蛋','egg','蔥','scallion','花生','peanut','豆漿','soy milk'],name:['巷口豆漿早餐','Corner Soy Milk Breakfast'],cats:['tw'],price:80,walk:['步行 2 分鐘','2 min walk'],wait:2,perk:['2 人同行送豆漿','Free soy milk for 2'],meals:['breakfast']}];
+var EXS=['spicy','beef','pork','sea','raw','fried'];
+var ML={chat:['聊天桌','Chat Table'],quiet:['安靜桌','Quiet Table'],any:['都可以','Either']};
+var MODES=[{id:'chat',desc:['邊吃邊聊，順便認識新朋友','Talk while you eat, meet someone new']},{id:'quiet',desc:['同桌不用硬聊，各自滑手機也 OK','No forced small talk — scrolling your phone is fine']},{id:'any',desc:['看當天心情和氣氛','Go with the vibe of the day']}];
+var SIZES=[{id:'two',label:['2 人','2 people'],desc:['兩個人分一鍋剛剛好','Just right for splitting one pot'],n:1},{id:'small',label:['3–4 人','3–4 people'],desc:['小桌，聊得起來也不會太累','Small table — easy to talk, not tiring'],n:3},{id:'big',label:['5 人以上','5+ people'],desc:['大桌最熱鬧，揪團折扣最多','Big, lively table with the best group deal'],n:5}];
+var PERIODS=[{id:'breakfast',label:['早餐','Breakfast'],times:['07:30','08:00','08:30','09:00','09:30']},{id:'lunch',label:['午餐','Lunch'],times:['11:30','12:00','12:30','13:00','13:30']},{id:'dinner',label:['晚餐','Dinner'],times:['17:30','18:00','18:30','19:00','19:30','20:00','20:30']}];
+var GENDERS=[{id:'any',label:['不限','Anyone']},{id:'f',label:['只配女生','Women only']},{id:'m',label:['只配男生','Men only']}];
+var POOL=[
+{name:'小魚',g:'f',dept:['社工三','Social Work, Y3'],mode:'chat',like:'spicy',bg:'#F4C7B4'},
+{name:'阿哲',g:'m',dept:['資工碩一','CS, MS1'],mode:'quiet',like:'curry',bg:'#C9DDD6'},
+{name:'Mia',g:'f',dept:['外文二','English Lit, Y2'],mode:'chat',like:'hotpot',bg:'#F2D9A0'},
+{name:'冠宇',g:'m',dept:['機械四','Mech Eng, Y4'],mode:'any',like:'fried',bg:'#D6CCE8'},
+{name:'佳佳',g:'f',dept:['心理二','Psychology, Y2'],mode:'quiet',like:'veg',bg:'#CFE3C2'},
+{name:'Ken',g:'m',dept:['經濟三','Economics, Y3'],mode:'chat',like:'curry',bg:'#BFD3EC'},
+{name:'Yu',g:'f',dept:['森林二','Forestry, Y2'],mode:'any',like:'tw',bg:'#EBC8D6'},
+{name:'小林',g:'m',dept:['圖資三','Library Sci, Y3'],mode:'quiet',like:'jp',bg:'#E6D3BE'},
+{name:'Amy',g:'f',dept:['會計二','Accounting, Y2'],mode:'chat',like:'brunch',bg:'#F6D2C2'},
+{name:'阿凱',g:'m',dept:['土木三','Civil Eng, Y3'],mode:'quiet',like:'hotpot',bg:'#CDE0E8'},
+{name:'Lin',g:'f',dept:['歷史一','History, Y1'],mode:'quiet',like:'veg',bg:'#DDE8C9'},
+{name:'志明',g:'m',dept:['政治四','Poli Sci, Y4'],mode:'chat',like:'spicy',bg:'#EAD7B7'}];
+var PRESET=[
+{name:'小魚',dept:['社工三','Social Work, Y3'],bg:'#F4C7B4',rest:'r1',likes:['spicy','hotpot']},
+{name:'Ken',dept:['經濟三','Economics, Y3'],bg:'#BFD3EC',rest:'r4',likes:['curry','fried']}];
+var COUPONS=[
+{id:'c1',rest:'r1',deal:['2 人同行，第二鍋 8 折','Come as 2: 20% off the second pot'],until:['至 12/31','Until 12/31']},
+{id:'c2',rest:'r2',deal:['揪 3 人送燙青菜一份','Bring 3: free side of greens'],until:['至 1/15','Until 1/15']},
+{id:'c3',rest:'r4',deal:['帶新朋友首次用餐，飲料免費','Bring a new friend: free drinks'],until:['至 1/31','Until 1/31']}];
+var PGEN=[{id:'f',label:['女','Woman']},{id:'m',label:['男','Man']},{id:'x',label:['非二元','Non-binary']},{id:'n',label:['不透露','Prefer not to say']}];
+var INTS=[['火鍋','Hot pot'],['咖啡','Coffee'],['音樂','Music'],['吉他','Guitar'],['運動','Sports'],['排球','Volleyball'],['電影','Movies'],['遊戲','Games'],['旅行','Travel'],['閱讀','Reading']];
+var RVT=[['好吃','Tasty'],['划算','Good value'],['份量大','Big portions'],['適合聊天','Good for chatting'],['安靜舒服','Quiet & cozy'],['服務好','Friendly staff']];
+var NR_TYPES=['hotpot','tw','jp','curry','veg','brunch','fried'];
+var PLANS=[{rest:'r1',period:'dinner',time:'19:00'},{rest:'r4',period:'lunch',time:'12:00'},null,{rest:'r7',period:'breakfast',time:'08:00'},null];
+var PERIOD_L={breakfast:['早餐','Breakfast'],lunch:['午餐','Lunch'],dinner:['晚餐','Dinner']};
+var FR_BG=['#F2D9A0','#C9DDD6','#D6CCE8','#F4C7B4','#BFD3EC'];
+var INV_TIMES=[['週四 19:00','Thu 19:00'],['週五 18:30','Fri 18:30'],['週六 12:00','Sat 12:00']];
+
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state={lang:null,screen:'phone',tab:'home',step:'pick',rest:null,period:'dinner',gender:'any',time:'19:00',size:'small',mode:'chat',ex:['raw'],shared:{},added:{},open:null,invRest:'',invTime:'',sent:{},unlocked:false,exCustom:[],exInput:'',prof:{name:'An',dept:'Social Work, Y2',age:'20',gender:'n',ints:[0,3],bio:''},editing:false,vstep:'none',vEmail:'',vCodeIn:'',vErr:'',reviews:{},customRests:[],rq:'',addOpen:false,nrName:'',nrType:'hotpot',nrPrice:'',nrErr:false,friends:[],frOpen:false,frInput:'',frErr:'',rvStars:0,rvTags:[],rvText:''};
+  }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._v); clearTimeout(this._s); }
+  renderVals(){
+    var s=this.state, self=this;
+    var lang=s.lang||this.props.startLang||'en', en=lang==='en', i=en?1:0;
+    var L=function(p){ return p[i]; };
+    var t=T[lang];
+    var set=function(o){ return function(){ self.setState(o); }; };
+    var ALL=RESTS.concat(s.customRests);
+    var byId=function(id){ return ALL.find(function(r){ return r.id===id; }); };
+    var period=PERIODS.find(function(x){ return x.id===s.period; });
+    var open=ALL.filter(function(r){ return r.meals.indexOf(s.period)>=0; });
+    var hitsCustom=function(r){ return s.exCustom.some(function(w){ var q=w.toLowerCase(); return r.kw.concat(r.name).some(function(k){ k=k.toLowerCase(); return k.indexOf(q)>=0||q.indexOf(k)>=0; }); }); };
+    var visible=open.filter(function(r){ return !r.cats.some(function(c){ return s.ex.indexOf(c)>=0; })&&!hitsCustom(r); });
+    var hidden=open.length-visible.length;
+    var rest=visible.find(function(r){ return r.id===s.rest; })||null;
+    var size=SIZES.find(function(x){ return x.id===s.size; });
+    var pool=POOL.filter(function(p){ return (s.mode==='any'||p.mode===s.mode||p.mode==='any')&&(s.gender==='any'||p.g===s.gender); }).slice(0,size.n);
+    var count=pool.length+1;
+    var tier=count>=5?{off:0.8,label:t.t3}:count>=3?{off:0.85,label:t.t2}:{off:0.9,label:t.t1};
+    var price=rest?rest.price:0;
+    var each=rest&&rest.solo?Math.round((rest.solo+rest.extra*(count-1))/count*tier.off):Math.round(price*tier.off);
+    var restName=rest?L(rest.name):'';
+
+    var mates=pool.map(function(p){
+      var added=!!s.added[p.name];
+      return {name:p.name,dept:L(p.dept),bg:p.bg,init:p.name.charAt(0),modeLabel:L(ML[p.mode]),likeText:(en?'Loves ':'也愛')+L(CAT[p.like]),
+        addCls:added?'btn2 done':'btn2',addLabel:added?(en?'Added':'已加入'):(en?'Add buddy':'加為同好'),
+        add:function(){ var a=Object.assign({},s.added); if(a[p.name]) delete a[p.name]; else a[p.name]=true; self.setState({added:a}); }};
+    });
+
+    var names=PRESET.map(function(b){ return b.name; });
+    var extra=POOL.filter(function(p){ return s.added[p.name]&&names.indexOf(p.name)<0; }).map(function(p){
+      return {name:p.name,dept:p.dept,bg:p.bg,rest:rest?rest.id:null,likes:[p.like].concat(rest?[rest.cats[0]]:[])};
+    });
+    var buddies=extra.concat(PRESET).map(function(b){
+      var open=s.open===b.name, sent=s.sent[b.name], br=b.rest?byId(b.rest):null;
+      var sentText='';
+      if(sent){ var st=L(INV_TIMES[sent.t]), sr=L(byId(sent.r).name); sentText=en?('Invited: '+st+' · '+sr+' — waiting for a reply'):('已邀請：'+st+'・'+sr+'，等對方回覆'); }
+      return {name:b.name,dept:L(b.dept),bg:b.bg,init:b.name.charAt(0),
+        last:br?((en?'Last meal: ':'上次一起吃：')+L(br.name)):(en?'Met on Eatogether':'在 Eatogether 認識'),
+        likes:b.likes.map(function(c){ return L(CAT[c]); }),open:open,
+        sent:!!sent&&!open,sentText:sentText,
+        btnLabel:open?(en?'Close':'收起'):(sent?(en?'Invite again':'再約一次'):(en?'Eat again':'約下次')),
+        toggle:function(){ self.setState({open:open?null:b.name,invRest:'',invTime:''}); },
+        send:function(){ if(!s.invRest||s.invTime==='') return; var o=Object.assign({},s.sent); o[b.name]={r:s.invRest,t:s.invTime}; self.setState({sent:o,open:null}); }};
+    });
+
+    var nShared=Object.keys(s.shared).length;
+    var points=120+30*nShared+(s.unlocked?50:0)+20*Object.keys(s.reviews).length;
+    var verified=s.vstep==='done';
+    var rate=function(r){ var mine=s.reviews[r.id]; if(r.rating==null) return mine?{avg:mine.stars,n:1,mine:mine}:{avg:null,n:0,mine:null}; if(!mine) return {avg:r.rating,n:r.reviews,mine:null}; return {avg:Math.round((r.rating*r.reviews+mine.stars)/(r.reviews+1)*10)/10,n:r.reviews+1,mine:mine}; };
+    var setProf=function(k){ return function(e){ var o=Object.assign({},self.state.prof); o[k]=e.target.value; self.setState({prof:o}); }; };
+    var q=(s.rq||'').trim().toLowerCase();
+    var shown=!q?visible:visible.filter(function(r){ return r.name.concat(r.kw).concat(r.cats.map(function(c){ return CAT[c]?CAT[c].join(' '):c; })).some(function(k){ return String(k).toLowerCase().indexOf(q)>=0; }); });
+    var fkey=function(x){ return x.trim().replace(/^@+/,'').toLowerCase(); };
+    var hash=function(x){ var h=0; for(var k=0;k<x.length;k++) h=(h*31+x.charCodeAt(k))>>>0; return h; };
+    var doAddFriend=function(){ var st=self.state, id=fkey(st.frInput||'');
+      if(!id){ self.setState({frErr:en?'Enter your friend’s ID.':'請輸入好友的 ID。'}); return; }
+      if(id==='an.eats'){ self.setState({frErr:en?'That’s your own ID.':'這是你自己的 ID。'}); return; }
+      if(st.friends.some(function(f){ return f.id===id; })){ self.setState({frErr:en?'Already in your friends.':'已經是好友了。'}); return; }
+      self.setState({friends:[{id:id,p:st.friends.length===0?0:hash(id)%PLANS.length}].concat(st.friends),frInput:'',frErr:'',frOpen:false}); };
+    var prof=s.prof;
+    var gl=PGEN.find(function(g){ return g.id===prof.gender; });
+    var C=function(on){ return on?'#C9431C':'#6F645C'; };
+    var gLabel=L(GENDERS.find(function(g){ return g.id===s.gender; }).label);
+    var exText=s.ex.map(function(c){ return L(CAT[c]); }).concat(s.exCustom);
+
+    return {
+      t:t,
+      onHome:s.screen==='phone', onSplash:s.screen==='splash', inApp:s.screen==='app',
+      openApp:function(){ self.setState({screen:'splash'}); clearTimeout(self._s); self._s=setTimeout(function(){ self.setState({screen:'app'}); },1400); },
+      goPhone:set({screen:'phone'}),
+      h:en?{day:'Tuesday',widget:'Classes are finally over. Hungry.',open:'Open Eatogether',tap:'Tap Eatogether to open',back:'Back to home screen',chat:'Chat',notes:'Notes',cam:'Camera',maps:'Maps',music:'Music',cal:'Calendar',clock:'Clock'}
+          :{day:'星期二',widget:'終於下課了，好餓。',open:'打開 Eatogether',tap:'點 Eatogether 開啟',back:'回到主畫面',chat:'聊天',notes:'記事',cam:'相機',maps:'地圖',music:'音樂',cal:'行事曆',clock:'時鐘'},
+      enCls:en?'lg on':'lg', zhCls:en?'lg':'lg on', toEn:set({lang:'en'}), toZh:set({lang:'zh'}),
+      isHome:s.tab==='home', isDeals:s.tab==='deals', isBuddy:s.tab==='buddy', isMe:s.tab==='me',
+      cHome:C(s.tab==='home'), cDeals:C(s.tab==='deals'), cBuddy:C(s.tab==='buddy'), cMe:C(s.tab==='me'),
+      goHome:set({tab:'home'}), goDeals:set({tab:'deals'}), goBuddy:set({tab:'buddy'}), goMe:set({tab:'me'}),
+      sPick:s.step==='pick', sMatching:s.step==='matching', sMatched:s.step==='matched', sDone:s.step==='done',
+      prefSummary:L(ML[s.mode])+' · '+gLabel+' · '+L(size.label)+' · '+(s.ex.length?(en?'No '+exText.join(', ').toLowerCase():'不吃'+exText.join('、')):(en?'Eats everything':'什麼都吃')),
+      periods:PERIODS.map(function(x){ return {label:L(x.label),cls:'chip'+(s.period===x.id?' on':''),pick:set({period:x.id,time:x.times[Math.floor(x.times.length/2)],rest:null})}; }),
+      times:period.times.map(function(x){ return {label:x,cls:'chip'+(s.time===x?' on':''),pick:set({time:x})}; }),
+      genders:GENDERS.map(function(g){ return {label:L(g.label),cls:'chip'+(s.gender===g.id?' on':''),pick:set({gender:g.id})}; }),
+      hasHidden:hidden>0, hiddenNote:hidden>0?(en?(hidden+' restaurant'+(hidden>1?'s':'')+' hidden by your exclusions.'):('已依你的排除隱藏 '+hidden+' 間餐廳。')):'',
+      rests:shown.map(function(r){ var rt=rate(r); return {ratingText:rt.avg==null?(en?'New':'新店'):('★ '+rt.avg.toFixed(1)+' ('+rt.n+')'),name:L(r.name),walk:L(r.walk),perk:L(r.perk),priceText:r.solo?(en?'~$'+r.solo+' alone':'一人 $'+r.solo):((en?'~$':'約 $')+r.price+(en?' pp':'/人')),catText:r.cats.map(function(c){ return L(CAT[c]); }).join(en?' · ':'・'),waitText:r.wait?(en?(r.wait+' also craving'):(r.wait+' 人也想吃')):(en?'Be the first':'你是第一個'),cls:'card rc'+(s.rest===r.id?' sel':''),pick:set({rest:r.id})}; }),
+      showStart:s.tab==='home'&&s.step==='pick',
+      startCls:(rest||!verified)?'btn':'btn off', startLabel:!verified?t.verifyFirst:(rest?(en?'Match me for '+s.time:'配對 '+s.time+' 的飯友'):(en?'Pick a restaurant first':'先選一間想吃的店')),
+      start:function(){ if(!verified){ self.setState({tab:'me'}); return; } if(!rest) return; self.setState({step:'matching'}); clearTimeout(self._t); self._t=setTimeout(function(){ self.setState({step:'matched'}); },1800); },
+      restName:restName, time:s.time, sizeLabel:L(size.label), sizeDesc:L(size.desc), modeLabel:L(ML[s.mode]),
+      mates:mates, tableTitle:en?(count+' people, one table'):(count+' 個人，一張桌子'), tierLabel:tier.label,
+      perPersonText:(rest&&rest.solo)?(en?('Alone: ~$'+rest.solo+' for one pot. At this table: ~$'+each+' each, bill split automatically.'):('一個人吃：一鍋約 $'+rest.solo+'。這桌：每人約 $'+each+'，帳單自動分攤。')):(en?('About $'+each+' each (was $'+price+'), bill split automatically'):('每人約 $'+each+'（原價 $'+price+'），帳單自動分攤')),
+      confirm:set({step:'done'}), reset:set({step:'pick',tab:'home',rvStars:0,rvTags:[],rvText:''}),
+      seeYou:en?('See you at '+restName+', '+s.time+'!'):(s.time+' 在 '+restName+' 見！'),
+      codeText:en?('Show code EAT-4F7K at checkout for '+tier.label+'.'):('結帳時出示代碼 EAT-4F7K，享 '+tier.label),
+      points:points, pointsBadge:points+(en?' pts':' 飯點'), barW:Math.min(100,Math.round(points/200*100))+'%',
+      pointsNote:points>=200?(en?'You can redeem a $100 voucher!':'可兌換 $100 折價券！'):(en?((200-points)+' more points for a $100 voucher · +30 for each coupon you share'):('再 '+(200-points)+' 點可換 $100 折價券・分享一張券 +30 點')),
+      coupons:COUPONS.map(function(c){ var sh=!!s.shared[c.id]; return {shop:L(byId(c.rest).name),deal:L(c.deal),until:L(c.until),cls:sh?'btn2 done':'btn2',label:sh?(en?'Shared':'已分享'):(en?'Share with a friend':'分享給朋友'),note:sh?(en?'Link copied. When your friend uses it, you both get 30 pts.':'連結已複製，朋友用了你們各得 30 點'):'',
+        share:function(){ if(s.shared[c.id]) return; var o=Object.assign({},s.shared); o[c.id]=true; self.setState({shared:o}); }}; }),
+      unlockCls:s.unlocked?'btn off':'btn', unlockLabel:s.unlocked?(en?'Unlocked: 10% off next meal + 50 pts':'已解鎖：下次用餐 9 折＋50 點'):(en?'Share today’s meal':'分享今天的飯局'),
+      unlock:set({unlocked:true}),
+      buddies:buddies,
+      invRests:visible.slice(0,3).map(function(r){ return {label:L(r.name),cls:'chip'+(s.invRest===r.id?' on':''),pick:set({invRest:r.id})}; }),
+      invTimes:INV_TIMES.map(function(x,k){ return {label:L(x),cls:'chip'+(s.invTime===k?' on':''),pick:set({invTime:k})}; }),
+      sendCls:(s.invRest&&s.invTime!=='')?'btn':'btn off',
+      modes:MODES.map(function(m){ return {label:L(ML[m.id]),desc:L(m.desc),cls:'card mc'+(s.mode===m.id?' sel':''),pick:set({mode:m.id})}; }),
+      sizes:SIZES.map(function(z){ return {label:L(z.label),cls:'chip'+(s.size===z.id?' on':''),pick:set({size:z.id})}; }),
+      rq:s.rq, onRq:function(e){ self.setState({rq:e.target.value}); },
+      noResults:!!q&&shown.length===0, noResultsText:en?('No match for “'+s.rq.trim()+'”. Add it as your own restaurant.'):('找不到「'+s.rq.trim()+'」，可以自己新增這間餐廳。'),
+      addOpen:s.addOpen, addRestLabel:s.addOpen?(en?'Close':'收起'):(en?'+ Add':'+ 新增'),
+      toggleAddRest:function(){ var o=!self.state.addOpen; self.setState({addOpen:o,nrErr:false,nrName:o?(self.state.rq||'').trim():'',nrPrice:''}); },
+      nrName:s.nrName, nrPrice:s.nrPrice, nrErr:s.nrErr,
+      onNrName:function(e){ self.setState({nrName:e.target.value,nrErr:false}); },
+      onNrPrice:function(e){ self.setState({nrPrice:e.target.value}); },
+      nrTypes:NR_TYPES.map(function(c){ return {label:L(CAT[c]),cls:'chip'+(s.nrType===c?' on':''),pick:set({nrType:c})}; }),
+      saveRest:function(){ var st=self.state, nm=(st.nrName||'').trim(); if(!nm){ self.setState({nrErr:true}); return; }
+        var id='u'+(st.customRests.length+1), pr=parseInt(st.nrPrice,10); if(!(pr>0)) pr=200;
+        var nr={id:id,rating:null,reviews:0,kw:[],name:[nm,nm],cats:[st.nrType],price:pr,walk:['你新增的','Added by you'],wait:0,perk:['邀朋友一起來','Invite friends to join'],meals:['breakfast','lunch','dinner']};
+        self.setState({customRests:st.customRests.concat([nr]),rest:id,addOpen:false,rq:'',nrName:'',nrPrice:'',nrErr:false}); },
+      plusCls:s.frOpen?'btn2 done':'btn2', frOpen:s.frOpen, frInput:s.frInput, frErr:!!s.frErr, frErrText:s.frErr,
+      toggleFriend:function(){ self.setState({frOpen:!self.state.frOpen,frInput:'',frErr:''}); },
+      onFr:function(e){ self.setState({frInput:e.target.value,frErr:''}); },
+      myIdText:en?'Your ID: @an.eats — share it so friends can add you':'你的 ID：@an.eats，分享給朋友就能互加',
+      hasFriends:s.friends.length>0,
+      friends:s.friends.map(function(f,k){ var id=f.id, plan=PLANS[f.p]; var pr=plan?byId(plan.rest):null;
+        return {handle:'@'+id,init:id.charAt(0).toUpperCase(),bg:FR_BG[k%FR_BG.length],hasPlan:!!plan,
+          status:plan?(en?('Looking for a table · '+L(PERIOD_L[plan.period])+' '+plan.time+' · '+L(pr.name)):('正在找飯友・'+L(PERIOD_L[plan.period])+' '+plan.time+'・'+L(pr.name))):(en?'No meal plans right now':'目前沒有約飯'),
+          color:plan?'#2F6B5E':'#6F645C', weight:plan?'700':'400',
+          join:function(){ self.setState({tab:'home',step:'pick',period:plan.period,time:plan.time,rest:plan.rest,rq:''}); }}; }),
+      addFriend:doAddFriend, onFrKey:function(e){ if(e.key==='Enter'){ e.preventDefault(); doAddFriend(); } },
+      exInput:s.exInput, hasCustomEx:s.exCustom.length>0,
+      onExInput:function(e){ self.setState({exInput:e.target.value}); },
+      addEx:function(){ var v=(self.state.exInput||'').trim(); if(!v||self.state.exCustom.indexOf(v)>=0){ self.setState({exInput:''}); return; } self.setState({exCustom:self.state.exCustom.concat([v]),exInput:''}); },
+      onExKey:function(e){ if(e.key==='Enter'){ e.preventDefault(); var v=(self.state.exInput||'').trim(); if(v&&self.state.exCustom.indexOf(v)<0) self.setState({exCustom:self.state.exCustom.concat([v]),exInput:''}); } },
+      customEx:s.exCustom.map(function(w){ return {label:w,aria:(en?'Remove ':'移除 ')+w,remove:function(){ self.setState({exCustom:self.state.exCustom.filter(function(x){ return x!==w; })}); }}; }),
+      prof:prof, pInit:(prof.name||'?').charAt(0).toUpperCase(), pName:prof.name||(en?'Your nickname':'你的暱稱'),
+      pMeta:[prof.dept, prof.age?(en?prof.age+' yrs':prof.age+' 歲'):'', gl&&gl.id!=='n'?L(gl.label):''].filter(Boolean).join(' · ')||(en?'Add your department and age':'補上科系和年紀'),
+      pBio:prof.bio||(en?'No intro yet — say hi in one line.':'還沒有自我介紹，用一句話打個招呼吧。'), bioColor:prof.bio?'#1F1A17':'#6F645C',
+      hasInts:prof.ints.length>0, pInts:prof.ints.map(function(k){ return L(INTS[k]); }),
+      vfCls:verified?'vf':'vf no', vfLabel:verified?t.verified:(en?'Not verified':'未認證'),
+      editing:s.editing, notEditing:!s.editing, openEdit:set({editing:true}), closeEdit:set({editing:false}),
+      onName:setProf('name'), onDept:setProf('dept'), onAge:setProf('age'), onBio:setProf('bio'),
+      pGenders:PGEN.map(function(g){ return {label:L(g.label),cls:'chip'+(prof.gender===g.id?' on':''),pick:function(){ self.setState({prof:Object.assign({},self.state.prof,{gender:g.id})}); }}; }),
+      intOpts:INTS.map(function(x,k){ var on=prof.ints.indexOf(k)>=0; return {label:L(x),cls:'chip'+(on?' on':''),pick:function(){ var a=self.state.prof.ints.slice(); if(on) a.splice(a.indexOf(k),1); else a.push(k); self.setState({prof:Object.assign({},self.state.prof,{ints:a})}); }}; }),
+      vNone:s.vstep==='none', vEmail:s.vstep==='email', vCode:s.vstep==='code', vPhoto:s.vstep==='photo', vReview:s.vstep==='review', vDone:verified, vNotDone:!verified,
+      vDoneText:en?('Verified student'+(s.vEmail?' · '+s.vEmail:' · student ID checked')+'. You can join tables now.'):('已通過學生身分認證'+(s.vEmail?'（'+s.vEmail+'）':'（學生證審核通過）')+'，可以開始配對了。'),
+      vEmailVal:s.vEmail, vCodeVal:s.vCodeIn, vErr:!!s.vErr, vErrText:s.vErr,
+      vCodeHint:en?('We sent a code to '+s.vEmail+'. (Demo code: 482913)'):('驗證碼已寄到 '+s.vEmail+'（示範驗證碼：482913）'),
+      vStartEmail:set({vstep:'email',vErr:''}), vStartPhoto:set({vstep:'photo',vErr:''}), vBack:set({vstep:'none',vErr:''}),
+      onVEmail:function(e){ self.setState({vEmail:e.target.value,vErr:''}); },
+      onVCode:function(e){ self.setState({vCodeIn:e.target.value.replace(/\D/g,'').slice(0,6),vErr:''}); },
+      vSendCode:function(){ self.setState({vEmail:(self.state.vEmail||'').trim(),vstep:'review',vErr:''}); clearTimeout(self._v); self._v=setTimeout(function(){ self.setState({vstep:'done'}); },1500); },
+      vCheck:function(){ if(self.state.vCodeIn!=='482913'){ self.setState({vErr:en?'That code doesn’t match. Try 482913 in this demo.':'驗證碼不正確，示範請輸入 482913。'}); return; } self.setState({vstep:'done',vErr:''}); },
+      vUpload:function(){ self.setState({vstep:'review',vEmail:''}); clearTimeout(self._v); self._v=setTimeout(function(){ self.setState({vstep:'done'}); },2000); },
+      rvOpen:!!rest&&!s.reviews[rest&&rest.id], rvDone:!!rest&&!!s.reviews[rest&&rest.id],
+      rvTitle:en?('How was '+restName+'?'):('覺得 '+restName+' 怎麼樣？'),
+      stars:[1,2,3,4,5].map(function(n){ return {color:n<=s.rvStars?'#C9431C':'#DED2C4',aria:en?(n+' star'+(n>1?'s':'')):(n+' 顆星'),pick:set({rvStars:n})}; }),
+      rvTags:RVT.map(function(x,k){ var on=s.rvTags.indexOf(k)>=0; return {label:L(x),cls:'chip'+(on?' on':''),pick:function(){ var a=self.state.rvTags.slice(); if(on) a.splice(a.indexOf(k),1); else a.push(k); self.setState({rvTags:a}); }}; }),
+      rvText:s.rvText, onRvText:function(e){ self.setState({rvText:e.target.value}); },
+      rvCls:s.rvStars?'btn':'btn off',
+      rvSubmit:function(){ if(!self.state.rvStars||!rest) return; var o=Object.assign({},self.state.reviews); o[rest.id]={stars:self.state.rvStars,tags:self.state.rvTags.slice(),text:self.state.rvText}; self.setState({reviews:o}); },
+      rvSummary:(function(){ if(!rest||!s.reviews[rest.id]) return ''; var m=s.reviews[rest.id], rt=rate(rest); var tags=m.tags.map(function(k){ return L(RVT[k]); }).join(en?', ':'、'); return (en?('You gave '+m.stars+' stars'+(tags?' · '+tags:'')+'. '+restName+' is now ★ '+rt.avg.toFixed(1)+' from '+rt.n+' reviews. +20 pts'):('你給了 '+m.stars+' 顆星'+(tags?'・'+tags:'')+'。'+restName+' 目前 ★ '+rt.avg.toFixed(1)+'（'+rt.n+' 則評價）。+20 點')); })(),
+      exs:EXS.map(function(e){ var on=s.ex.indexOf(e)>=0; return {label:L(CAT[e]),cls:'chip'+(on?' no':''),pick:function(){ var a=s.ex.slice(); if(on) a.splice(a.indexOf(e),1); else a.push(e); self.setState({ex:a}); }}; })
+    };
+  }
+}
+
+</script>
+<script>
+{
+const tpl=document.getElementById('tpl').content, root=document.getElementById('root');
+const HOLE=/\{\{\s*([^}]+?)\s*\}\}/g, WHOLE=/^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+const look=(path,scope)=>{path=path.trim();if(path==='true')return true;if(path==='false')return false;if(/^-?\d+(\.\d+)?$/.test(path))return +path;
+  const parts=path.split('.');let v,found=false;for(let i=scope.length-1;i>=0;i--){if(scope[i]&&parts[0] in scope[i]){v=scope[i][parts[0]];found=true;break;}}
+  if(!found)return undefined;for(let k=1;k<parts.length;k++){if(v==null)return undefined;v=v[parts[k]];}return v;};
+const interp=(str,scope)=>str.replace(HOLE,(m,p)=>{const v=look(p,scope);return v==null?'':String(v);});
+const rnd=(node,parent,scope)=>{
+  if(node.nodeType===3){parent.appendChild(document.createTextNode(interp(node.data,scope)));return;}
+  if(node.nodeType!==1)return;
+  const tag=node.localName;
+  if(tag==='sc-if'){const a=node.getAttribute('value')||'';const m=a.match(WHOLE);if(m?look(m[1],scope):a)node.childNodes.forEach(c=>rnd(c,parent,scope));return;}
+  if(tag==='sc-for'){const m=(node.getAttribute('list')||'').match(WHOLE);const list=m?look(m[1],scope):[];const as=node.getAttribute('as')||'item';
+    (list||[]).forEach((it,i)=>{const sc=scope.concat([{[as]:it,$index:i}]);node.childNodes.forEach(c=>rnd(c,parent,sc));});return;}
+  const html=node.namespaceURI==='http://www.w3.org/1999/xhtml';
+  const el=html?document.createElement(tag):document.createElementNS(node.namespaceURI,node.localName);
+  for(const at of node.attributes){const n=at.name,val=at.value;
+    if(n.startsWith('hint-'))continue;
+    if(n.startsWith('on')){const m=val.match(WHOLE);const fn=m&&look(m[1],scope);if(typeof fn==='function'){let ev=n.slice(2).toLowerCase();if(ev==='change'&&(tag==='input'||tag==='textarea'))ev='input';el.addEventListener(ev,fn);}continue;}
+    const s=interp(val,scope);
+    if(n==='value'&&(tag==='input'||tag==='textarea')){el.value=s;continue;}
+    el.setAttribute(n,s);}
+  if(tag!=='textarea')node.childNodes.forEach(c=>rnd(c,el,scope));
+  parent.appendChild(el);};
+const inst=new Component({startLang:'en'});
+let pending=false,lastKey='';
+const render=()=>{pending=false;const vals=inst.renderVals();
+  const sc=document.getElementById('scroller');const st=sc?sc.scrollTop:0;
+  const ae=document.activeElement;const fid=ae&&ae.id;let ss=null,se=null;
+  if(fid&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')){try{ss=ae.selectionStart;se=ae.selectionEnd;}catch(e){}}
+  const frag=document.createDocumentFragment();tpl.childNodes.forEach(c=>rnd(c,frag,[vals]));root.replaceChildren(frag);
+  const s2=document.getElementById('scroller');const key=[inst.state.screen,inst.state.tab,inst.state.step].join('|');
+  if(s2)s2.scrollTop=key===lastKey?st:0;lastKey=key;
+  if(fid){const n=document.getElementById(fid);if(n&&(n.tagName==='INPUT'||n.tagName==='TEXTAREA')){n.focus();try{if(ss!=null)n.setSelectionRange(ss,se);}catch(e){}}}};
+window.__dcSchedule=()=>{if(!pending){pending=true;queueMicrotask(render);}};
+const phone=document.getElementById('phone'),stage=document.getElementById('stage');
+const fit=()=>{const W=innerWidth,H=innerHeight;const narrow=W<500;stage.classList.toggle('bare',narrow);
+  const m=narrow?0:56;const s=Math.min((W-m)/390,(H-m)/844,1.4);phone.style.transform='scale('+s+')';};
+const fitObs=new ResizeObserver(fit);fitObs.observe(document.documentElement);fit();
+render();
+}
+</script>
+</body>
+</html>
